@@ -1,6 +1,6 @@
+from urllib.parse import urlparse, urljoin
 from colorama import Fore
 from pathlib import Path
-from urllib.parse import urlparse, urljoin
 from os import system, name
 import socket
 import requests
@@ -26,6 +26,51 @@ heade = {
     "Sec-GPC": "1"
 }
 
+def ensure_scheme_probe(url: str, timeout: float = 3.0) -> str:
+    try:
+        url = url.strip()
+        if not url:
+            print('URL VAZIA')
+    except ValueError:
+        print('Formato insuportavel use str')
+    except Exception:
+            traceback.print_exc()
+
+    parsed = urlparse(url)
+    if parsed.scheme in ("http", "https"):
+        return url
+
+    host_and_path = url
+    https_url = f"https://{host_and_path}"
+    http_url = f"http://{host_and_path}"
+
+    try:
+        resp = requests.get(https_url, allow_redirects=True, timeout=timeout, headers=heade)
+        final_scheme = urlparse(resp.url).scheme if resp else None
+
+        if resp and resp.status_code < 400 and final_scheme == "https":
+            return resp.url
+        if resp and final_scheme == "http":
+            return resp.url
+    except requests.exceptions.SSLError:
+        pass
+    except requests.RequestException:
+        pass
+
+    try:
+        resp = requests.get(http_url, allow_redirects=True, timeout=timeout)
+        if resp.status_code >= 400:
+            resp = requests.get(http_url, allow_redirects=True, timeout=timeout)
+        if resp and resp.status_code < 400:
+            return resp.url
+    except requests.RequestException:
+        pass
+
+    return https_url
+
+def limpar():
+    system("cls" if name == "nt" else "clear")
+
 def log_list(name):
 
     base = Path(__file__).resolve().parent
@@ -39,12 +84,17 @@ def log_list(name):
             f.write('\n'.join(log))
         return 'Log criada'
 
-def limpar():
-    system("cls" if name == "nt" else "clear")
-
 def grabb(url):
     req = requests.get(url, headers=heade, timeout=1)
     return req.headers.get("Server")
+
+def ip(url):
+    host = urlparse(url).hostname
+
+    if host == None:
+        host = url
+
+    return socket.gethostbyname(host)
 
 def url(url=str):
     while True:
@@ -62,11 +112,52 @@ def url(url=str):
                 traceback.print_exc()
                 sys.exit()
 
+def montar(domain=str, itens=str):
+    url = urljoin(domain,itens)
+    return url
+
+def caminho_wordlist(caminho):
+
+    lista = []
+        
+    base = Path(__file__).resolve().parent
+
+    while True:
+        try:
+            arquivo = base / caminho
+            print(arquivo)
+
+            with open(arquivo, 'r', encoding='utf-8') as f:
+                    for linha in f:
+                        linha2 = linha.strip()
+                        lista.append(linha2)
+            return lista
+        except FileNotFoundError:
+            print('File Not Found')
+            sys.exit()
+        except ValueError:
+            print('O conteudo dever ser uma string!')
+            sys.exit()
+        except Exception:
+            traceback.print_exc()
+
+def scan(url=str, itens=str):
+    resp = requests.get(
+    url + itens, 
+    headers=heade, 
+    timeout=2, 
+    allow_redirects=False
+    )
+    
+    if resp.status_code is None:
+        return "Falha na Conexão"
+    return resp.status_code
+
 def select1(url1):
     try:  
         try:
             final_url = ensure_scheme_probe(url1) 
-            ip_url = ip(url1)
+            ip_url = ip(final_url)
         except ValueError:
             print('O conteudo dever ser uma string!')
             sys.exit()
@@ -77,7 +168,7 @@ def select1(url1):
 
         while True:
             caminhos = input('File name or path: ')
-            lista = caminho(caminhos)
+            lista = caminho_wordlist(caminhos)
             if not caminhos:
                  print('PATH VAZIO!')
                  continue
@@ -131,100 +222,6 @@ def select1(url1):
     except Exception:
         print(traceback.print_exc())
 
-def montar(domain=str, itens=str):
-    url = urljoin(domain,itens)
-    return url
-
-def caminho(caminho):
-
-    lista = []
-        
-    base = Path(__file__).resolve().parent
-
-    while True:
-        try:
-            arquivo = base / caminho
-            print(arquivo)
-
-            with open(arquivo, 'r', encoding='utf-8') as f:
-                    for linha in f:
-                        linha2 = linha.strip()
-                        lista.append(linha2)
-            return lista
-        except FileNotFoundError:
-            print('File Not Found')
-            sys.exit()
-        except ValueError:
-            print('O conteudo dever ser uma string!')
-            sys.exit()
-        except Exception:
-            traceback.print_exc()
-        
-
-def ip(url):
-    host = urlparse(url).hostname
-
-    if host == None:
-        host = url
-
-    return socket.gethostbyname(host)
-
-def scan(url=str, itens=str):
-    resp = requests.get(
-
-    url + itens, 
-    headers=heade, 
-    timeout=2, 
-    allow_redirects=False
-
-    )
-    
-    if resp.status_code is None:
-        return "Falha na Conexão"
-    return resp.status_code
-
-def ensure_scheme_probe(url: str, timeout: float = 3.0) -> str:
-    try:
-        url = url.strip()
-        if not url:
-            print('URL VAZIA')
-    except ValueError:
-        print('Formato insuportavel use str')
-    except Exception:
-            traceback.print_exc()
-
-    parsed = urlparse(url)
-    if parsed.scheme in ("http", "https"):
-        return url
-
-    host_and_path = url
-    https_url = f"https://{host_and_path}"
-    http_url = f"http://{host_and_path}"
-
-    try:
-        resp = requests.get(https_url, allow_redirects=True, timeout=timeout, headers=heade)
-        final_scheme = urlparse(resp.url).scheme if resp else None
-
-        if resp and resp.status_code < 400 and final_scheme == "https":
-            return resp.url
-        if resp and final_scheme == "http":
-            return resp.url
-    except requests.exceptions.SSLError:
-        pass
-    except requests.RequestException:
-        pass
-
-    try:
-        resp = requests.get(http_url, allow_redirects=True, timeout=timeout)
-        if resp.status_code >= 400:
-            resp = requests.get(http_url, allow_redirects=True, timeout=timeout)
-        if resp and resp.status_code < 400:
-            return resp.url
-    except requests.RequestException:
-        pass
-
-    return https_url
-
 print(Fore.GREEN + r"""
 888 88e   ,e,                           
 888 888b   "  888,8, 888 88e  Y8b Y888P 
@@ -251,7 +248,7 @@ try:
         url1 = url()
         select1(url1)
     else:
-        print('OPTION NOT FOUND')
+        print('OPçÃO NAO ENCONTRADA !')
 
 except KeyboardInterrupt:
     print('Intermediate process: KeyboardInterrupt')
