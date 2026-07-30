@@ -1,13 +1,13 @@
 from colorama import Fore
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urljoin
 from os import system, name
 import socket
 import requests
 import sys
 import traceback
 
-lista = []
+log = []
 
 heade = {
     "User-Agent": (
@@ -26,6 +26,18 @@ heade = {
     "Sec-GPC": "1"
 }
 
+def log_list(name):
+
+    base = Path(__file__).resolve().parent
+    arquivo = base / name
+    if Path(name).is_dir():
+        return f'{name} é um diretorio'
+    elif Path(name).exists():
+        return f'{name} ja existe'
+    else:
+        with open(arquivo, "w") as f:
+            f.write('\n'.join(log))
+        return 'Log criada'
 
 def limpar():
     system("cls" if name == "nt" else "clear")
@@ -58,14 +70,9 @@ def select1(url1):
         except ValueError:
             print('O conteudo dever ser uma string!')
             sys.exit()
-        except Exception as a:
-            limpar()
-            print('ERRO ao criar a URL')
-            print('='*60)
-            print(f'{a}')
-            sys.exit()
         except Exception:
             limpar()
+            print('Erro ao Criar URL')
             traceback.print_exc()
 
         while True:
@@ -75,41 +82,62 @@ def select1(url1):
                  print('PATH VAZIO!')
                  continue
             break
+        
         limpar()
+        
+        print('Deixe em branco caso nao queira log')
+        nome_log = input('Nome do arquivo .log:')
+
+        limpar()
+
         head = grabb(final_url)
-        print('*DIRPY 1.4')
-        print('*Author Vortex')
+
+        print('*DIRPY 1.4 \n *Autor Vortex')
         print('='*60)
         print('INFO ALVO')
-        print(f'~ Site:{final_url} = [{ip_url}]')
-        print(f"~ Server:[{head}]")
+        print(f'~ Site:{final_url} = [{ip_url}] \n ~ Server:[{head}]')
         print('='*60)
         print('METHOD GET')
 
+        log.append(f'Site: {final_url}, IP: {ip_url}, Server: {head}')
+
         for itens in lista:
                 resposta = scan(final_url, itens)
-                if resposta == 200:
-                    print(Fore.GREEN + f'[+] Directory found {itens}, status:', resposta )
-                elif resposta in (301, 302, 307, 308):
-                    print(Fore.BLUE + f'[~] Redirect page {itens}, status:', resposta)
-                elif resposta in (403, 405, 501):
-                    print(Fore.RED + f'Forbidden/Unauthorized (possible protected dir) {itens}, status:', resposta )
-                elif resposta == 404:
-                    print(Fore.YELLOW + f'[~] {final_url}{itens}:', resposta)
-                else:
-                    print(f'[~] {final_url}{itens}:', resposta)
 
-                print('-'*60)
+                if resposta == 200:
+                    print(Fore.GREEN + f'[+] Directory found [/{itens}] status:', resposta )
+                    log.append(f'[+] Directory found {itens}, status: {resposta}')
+                elif resposta in (301, 302, 307, 308):
+                    print(Fore.BLUE + f'[~] Redirect page [/{itens}], status:', resposta)
+                    log.append(f'[~] Redirect page {itens}, status:{resposta}')
+                elif resposta in (403, 405, 501):
+                    print(Fore.RED + f'Forbidden/Unauthorized (possible protected dir) [/{itens}], status:', resposta )
+                    log.append(f'Forbidden/Unauthorized (possible protected dir) {itens}, status:{resposta}')
+                elif resposta == 404:
+                    print(Fore.YELLOW + f'[~] Page Not found [/{itens}], status:{resposta}')
+                    log.append(f'[~] Page Not found {final_url}{itens}, status:{resposta}')
+                else:
+                    print(Fore.BLACK + f'[~] {final_url} [/{itens}]:', resposta)
+                    log.append(f'[~] {final_url}{itens}:{resposta}')
+
+        if nome_log == '':
+            sys.exit()
+        else:
+            rp = log_list(nome_log)
+            print(rp)
+             
     except KeyboardInterrupt:
         print('Intermediate process: KeyboardInterrupt')
     except Exception:
         print(traceback.print_exc())
 
 def montar(domain=str, itens=str):
-    url = (itens + '.' + domain)
+    url = urljoin(domain,itens)
     return url
 
 def caminho(caminho):
+
+    lista = []
         
     base = Path(__file__).resolve().parent
 
@@ -134,11 +162,23 @@ def caminho(caminho):
         
 
 def ip(url):
-    ip = socket.gethostbyname(url)
-    return ip
+    host = urlparse(url).hostname
+
+    if host == None:
+        host = url
+
+    return socket.gethostbyname(host)
 
 def scan(url=str, itens=str):
-    resp = requests.get(url + itens, headers=heade, timeout=1, allow_redirects=True)
+    resp = requests.get(
+
+    url + itens, 
+    headers=heade, 
+    timeout=2, 
+    allow_redirects=False
+
+    )
+    
     if resp.status_code is None:
         return "Falha na Conexão"
     return resp.status_code
