@@ -1,2 +1,3 @@
 colorama
 requests
+python-whois

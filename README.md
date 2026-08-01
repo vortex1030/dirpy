@@ -64,6 +64,7 @@ Dependencies:
 
 * requests
 * colorama
+* python-whois
 
 ---
 
@@ -85,12 +86,6 @@ Install dependencies:
 
 ```bash
 pip install -r requirements.txt
-```
-
-or:
-
-```bash
-pip install requests colorama
 ```
 
 ---
