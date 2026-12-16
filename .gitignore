@@ -1,0 +1,7 @@
+.venv/
+.venv
+venv
+env
+.env
+.pycache
+.vscode/
