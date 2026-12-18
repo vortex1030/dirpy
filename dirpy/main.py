@@ -2,10 +2,24 @@ from urllib.parse import urlparse, urljoin
 from colorama import Fore
 from pathlib import Path
 from os import system, name
+import domain_v
 import socket
 import requests
 import sys
 import traceback
+import argparse
+
+parser = argparse.ArgumentParser(
+    description="Dirpy 0.5 | Author: Vortex\n" \
+    "Dirpy is a directory enumeration and recognition tool."
+)
+
+parser.add_argument('--option', help="Escolhe o tipo de scan")
+parser.add_argument('--url')
+parser.add_argument('--wordlist')
+
+
+arg = parser.parse_args()
 
 log = []
 
@@ -89,20 +103,24 @@ def grabb(url):
     return req.headers.get("Server")
 
 def ip(url):
-    host = urlparse(url).hostname
+    try:
+        host = urlparse(url).hostname
+        if host == None:
+            host = url
+        return socket.gethostbyname(host)
+    except socket.gaierror:
+        return ("Erro de Socket, Serviço não reconhecido")
+    except Exception:
+        return(traceback.print_exc())
 
-    if host == None:
-        host = url
-
-    return socket.gethostbyname(host)
 
 def url(url=str):
     while True:
         try:
-            url = input('Url: ')
+            url = arg.url
             if not url:
                 print('URL VAZIA!')
-                continue
+                break
             return url
         except ValueError:
                 print('VARIAVEL NAO SUPORTADA')
@@ -167,7 +185,7 @@ def select1(url1):
             traceback.print_exc()
 
         while True:
-            caminhos = input('File name or path: ')
+            caminhos = arg.wordlist
             lista = caminho_wordlist(caminhos)
             if not caminhos:
                  print('PATH VAZIO!')
@@ -182,6 +200,17 @@ def select1(url1):
         limpar()
 
         head = grabb(final_url)
+
+        print(Fore.GREEN + r"""
+        888 88e   ,e,                           
+        888 888b   "  888,8, 888 88e  Y8b Y888P 
+        888 8888D 888 888 "  888 888b  Y8b Y8P  
+        888 888P  888 888    888 888P   Y8b Y   
+        888 88"   888 888    888 88"     888    
+                            888         888    
+                            888         888    
+        """)
+        print((Fore.WHITE + 'DIRPY >:D \n'))
 
         print('*DIRPY 1.4 \n *Autor Vortex')
         print('='*60)
@@ -222,28 +251,11 @@ def select1(url1):
     except Exception:
         print(traceback.print_exc())
 
-print(Fore.GREEN + r"""
-888 88e   ,e,                           
-888 888b   "  888,8, 888 88e  Y8b Y888P 
-888 8888D 888 888 "  888 888b  Y8b Y8P  
-888 888P  888 888    888 888P   Y8b Y   
-888 88"   888 888    888 88"     888    
-                     888         888    
-                     888         888    
-""")
-print((Fore.WHITE + 'DIRPY >:D \n'))
-
 try:
-    while True:
-        print('[1] dir scan')
-        try:
-            select = int(input(':'))
-        except ValueError:
-            print('1 OPTIONS ONLY')
-            continue
-        break
 
-    if select == 1:
+    select = ''.join(arg.option)
+
+    if select == '1':
         limpar()
         url1 = url()
         select1(url1)

@@ -5,5 +5,5 @@ env
 .env
 .pycache
 .vscode/
-wordlist
+wordlist.txt
 __pycache__
