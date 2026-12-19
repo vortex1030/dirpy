@@ -2,7 +2,7 @@ from urllib.parse import urlparse, urljoin
 from colorama import Fore
 from pathlib import Path
 from os import system, name
-import domain_v
+import whois
 import socket
 import requests
 import sys
@@ -10,13 +10,13 @@ import traceback
 import argparse
 
 parser = argparse.ArgumentParser(
-    description="Dirpy 0.5 | Author: Vortex\n" \
+    description="Dirpy 1.5 | Author: Vortex\n" \
     "Dirpy is a directory enumeration and recognition tool."
 )
 
 parser.add_argument('--option', help="Escolhe o tipo de scan")
-parser.add_argument('--url')
-parser.add_argument('--wordlist')
+parser.add_argument('-u', help="Url do site")
+parser.add_argument('-w', help="Seleciona a Wordlist")
 
 
 arg = parser.parse_args()
@@ -212,7 +212,7 @@ def select1(url1):
         """)
         print((Fore.WHITE + 'DIRPY >:D \n'))
 
-        print('*DIRPY 1.4 \n *Autor Vortex')
+        print('*DIRPY 1.5 \n *Autor Vortex')
         print('='*60)
         print('INFO ALVO')
         print(f'~ Site:{final_url} = [{ip_url}] \n ~ Server:[{head}]')
