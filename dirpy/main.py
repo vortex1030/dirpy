@@ -82,6 +82,14 @@ def ensure_scheme_probe(url: str, timeout: float = 3.0) -> str:
 
     return https_url
 
+def who(domain):
+    try:
+        w = whois.whois(domain)
+        return w
+    except Exception as e:
+        print(f'Erro na Consulta WHOIS: {e}')
+        return None
+
 def limpar():
     system("cls" if name == "nt" else "clear")
 
@@ -117,7 +125,7 @@ def ip(url):
 def url(url=str):
     while True:
         try:
-            url = arg.url
+            url = arg.u
             if not url:
                 print('URL VAZIA!')
                 break
@@ -160,6 +168,7 @@ def caminho_wordlist(caminho):
             traceback.print_exc()
 
 def scan(url=str, itens=str):
+
     resp = requests.get(
     url + itens, 
     headers=heade, 
@@ -185,7 +194,7 @@ def select1(url1):
             traceback.print_exc()
 
         while True:
-            caminhos = arg.wordlist
+            caminhos = arg.w
             lista = caminho_wordlist(caminhos)
             if not caminhos:
                  print('PATH VAZIO!')
@@ -240,6 +249,10 @@ def select1(url1):
                     print(Fore.BLACK + f'[~] {final_url} [/{itens}]:', resposta)
                     log.append(f'[~] {final_url}{itens}:{resposta}')
 
+        print(Fore.WHITE + '='*60)
+        w = who(final_url)
+        print(Fore.GREEN + w)
+
         if nome_log == '':
             sys.exit()
         else:
@@ -252,7 +265,6 @@ def select1(url1):
         print(traceback.print_exc())
 
 try:
-
     select = ''.join(arg.option)
 
     if select == '1':
