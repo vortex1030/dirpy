@@ -6,4 +6,5 @@ env
 .pycache
 .vscode/
 wordlist.txt
+dirpy_log.log 
 __pycache__

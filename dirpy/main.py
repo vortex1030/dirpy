@@ -5,25 +5,38 @@ from os import system, name
 import whois
 import socket
 import requests
-import sys
 import traceback
 import argparse
+import logging
+
 
 parser = argparse.ArgumentParser(
     description="Dirpy 1.5 | Author: Vortex\n" \
     "Dirpy is a directory enumeration and recognition tool."
 )
 
-parser.add_argument('--option', help="Escolhe o tipo de scan")
-parser.add_argument('-u', help="Url do site")
-parser.add_argument('-w', help="Seleciona a Wordlist")
-
-
+parser.add_argument('--option', help="Choose the scan type.")
+parser.add_argument('-d', help="Site domain, do not use URL.")
+parser.add_argument('-w', help="Path to the wordlist.")
+parser.add_argument('-l', help="File name.log, type [no] to not create")
 arg = parser.parse_args()
 
-log = []
+if arg.l == "no":
+    logging.basicConfig(level=logging.INFO,
+    format="%(asctime)s ~ %(levelname)s ~ %(message)s",
+    handlers=[
+        logging.StreamHandler()
+])
+else:
+    name = ''.join(arg.l)
+    logging.basicConfig(level=logging.INFO,
+        format="%(asctime)s ~ %(levelname)s ~ %(message)s",
+        handlers=[
+            logging.FileHandler(name, encoding="utf-8"),
+            logging.StreamHandler()
+    ])
 
-heade = {
+header = {
     "User-Agent": (
         "Mozilla/5.0 (X11; Linux x86_64; rv:152.0) "
         "Gecko/20100101 Firefox/152.0"
@@ -40,13 +53,13 @@ heade = {
     "Sec-GPC": "1"
 }
 
-def ensure_scheme_probe(url: str, timeout: float = 3.0) -> str:
+def scrap_scheme(url: str, timeout: float = 3.0) -> str:
     try:
         url = url.strip()
         if not url:
-            print('URL VAZIA')
+            logging.critical('URL VAZIA')
     except ValueError:
-        print('Formato insuportavel use str')
+        logging.critical('Unbearable format use string!')
     except Exception:
             traceback.print_exc()
 
@@ -59,7 +72,7 @@ def ensure_scheme_probe(url: str, timeout: float = 3.0) -> str:
     http_url = f"http://{host_and_path}"
 
     try:
-        resp = requests.get(https_url, allow_redirects=True, timeout=timeout, headers=heade)
+        resp = requests.get(https_url, allow_redirects=True, timeout=timeout, headers=header)
         final_scheme = urlparse(resp.url).scheme if resp else None
 
         if resp and resp.status_code < 400 and final_scheme == "https":
@@ -67,6 +80,7 @@ def ensure_scheme_probe(url: str, timeout: float = 3.0) -> str:
         if resp and final_scheme == "http":
             return resp.url
     except requests.exceptions.SSLError:
+        logging.warning('SSL error')
         pass
     except requests.RequestException:
         pass
@@ -82,32 +96,19 @@ def ensure_scheme_probe(url: str, timeout: float = 3.0) -> str:
 
     return https_url
 
-def who(domain):
+def site_whois(domain):
     try:
         w = whois.whois(domain)
         return w
     except Exception as e:
-        print(f'Erro na Consulta WHOIS: {e}')
+        print(f'Whois Error: {e}')
         return None
 
-def limpar():
+def clear():
     system("cls" if name == "nt" else "clear")
 
-def log_list(name):
-
-    base = Path(__file__).resolve().parent
-    arquivo = base / name
-    if Path(name).is_dir():
-        return f'{name} é um diretorio'
-    elif Path(name).exists():
-        return f'{name} ja existe'
-    else:
-        with open(arquivo, "w") as f:
-            f.write('\n'.join(log))
-        return 'Log criada'
-
-def grabb(url):
-    req = requests.get(url, headers=heade, timeout=1)
+def server_grabbin(url):
+    req = requests.get(url, headers=header, timeout=1)
     return req.headers.get("Server")
 
 def ip(url):
@@ -121,24 +122,23 @@ def ip(url):
     except Exception:
         return(traceback.print_exc())
 
-
 def url(url=str):
     while True:
         try:
-            url = arg.u
+            url = arg.d
             if not url:
-                print('URL VAZIA!')
+                logging.error('URL EMPTY')
                 break
             return url
         except ValueError:
-                print('VARIAVEL NAO SUPORTADA')
+                logging.error('UNSUPPORTED VARIABLE')
                 continue      
         except Exception:
                 limpar()
                 traceback.print_exc()
-                sys.exit()
+                exit()
 
-def montar(domain=str, itens=str):
+def mount_url(domain=str, itens=str):
     url = urljoin(domain,itens)
     return url
 
@@ -151,64 +151,62 @@ def caminho_wordlist(caminho):
     while True:
         try:
             arquivo = base / caminho
-            print(arquivo)
-
             with open(arquivo, 'r', encoding='utf-8') as f:
                     for linha in f:
                         linha2 = linha.strip()
                         lista.append(linha2)
             return lista
         except FileNotFoundError:
-            print('File Not Found')
-            sys.exit()
+            logging.error('File Not Found')
+            exit()
         except ValueError:
-            print('O conteudo dever ser uma string!')
-            sys.exit()
+            logging.error('Unbearable format use string!')
+            exit()
         except Exception:
-            traceback.print_exc()
+            e = traceback.print_exc()
+            logging.critical(f'FATAL ERROR:{e}')
 
 def scan(url=str, itens=str):
 
-    resp = requests.get(
-    url + itens, 
-    headers=heade, 
-    timeout=2, 
-    allow_redirects=False
-    )
+    try:
+        resp = requests.get(
+        url + itens, 
+        headers=header, 
+        timeout=2, 
+        allow_redirects=False
+        )
+        
+        if resp.status_code is None:
+            logging.critical('Connection failure')
+            return 'Connection failure'
+        return resp.status_code
     
-    if resp.status_code is None:
-        return "Falha na Conexão"
-    return resp.status_code
+    except TimeoutError:
+        logging.error("TimeoutError")
 
-def select1(url1):
+def op_1(url1):
     try:  
         try:
-            final_url = ensure_scheme_probe(url1) 
+            final_url = scrap_scheme(url1) 
             ip_url = ip(final_url)
         except ValueError:
-            print('O conteudo dever ser uma string!')
-            sys.exit()
-        except Exception:
-            limpar()
-            print('Erro ao Criar URL')
-            traceback.print_exc()
-
+            logging.critical('Unbearable format use string!')
+            exit()
+        except Exception as e:
+            clear()
+            logging.critical(f'Error Creating URL: {e}')
+            exit()
         while True:
             caminhos = arg.w
             lista = caminho_wordlist(caminhos)
             if not caminhos:
-                 print('PATH VAZIO!')
+                 logging.critical('PATH VAZIO!')
                  continue
             break
         
-        limpar()
-        
-        print('Deixe em branco caso nao queira log')
-        nome_log = input('Nome do arquivo .log:')
+        clear()
 
-        limpar()
-
-        head = grabb(final_url)
+        head = server_grabbin(final_url)
 
         print(Fore.GREEN + r"""
         888 88e   ,e,                           
@@ -221,60 +219,52 @@ def select1(url1):
         """)
         print((Fore.WHITE + 'DIRPY >:D \n'))
 
-        print('*DIRPY 1.5 \n *Autor Vortex')
+        print('*DIRPY 1.6 \n *Autor Vortex')
         print('='*60)
         print('INFO ALVO')
-        print(f'~ Site:{final_url} = [{ip_url}] \n ~ Server:[{head}]')
+        logging.info(f'~ Site:{final_url} = [{ip_url}] \n ~ Server:[{head}]')
         print('='*60)
-        print('METHOD GET')
+        logging.info('METHOD TYPE [GET]')
 
-        log.append(f'Site: {final_url}, IP: {ip_url}, Server: {head}')
+        logging.info(f'Site: {final_url}, IP: {ip_url}, Server: {head}')
 
         for itens in lista:
                 resposta = scan(final_url, itens)
 
                 if resposta == 200:
-                    print(Fore.GREEN + f'[+] Directory found [/{itens}] status:', resposta )
-                    log.append(f'[+] Directory found {itens}, status: {resposta}')
+                    logging.info(f'[+] Directory found {itens}, status: {resposta}')
                 elif resposta in (301, 302, 307, 308):
-                    print(Fore.BLUE + f'[~] Redirect page [/{itens}], status:', resposta)
-                    log.append(f'[~] Redirect page {itens}, status:{resposta}')
+                    logging.info(f'[~] Redirect page {itens}, status:{resposta}')
                 elif resposta in (403, 405, 501):
-                    print(Fore.RED + f'Forbidden/Unauthorized (possible protected dir) [/{itens}], status:', resposta )
-                    log.append(f'Forbidden/Unauthorized (possible protected dir) {itens}, status:{resposta}')
+                    logging.info(f'Forbidden/Unauthorized (possible protected dir) {itens}, status:{resposta}')
                 elif resposta == 404:
-                    print(Fore.YELLOW + f'[~] Page Not found [/{itens}], status:{resposta}')
-                    log.append(f'[~] Page Not found {final_url}{itens}, status:{resposta}')
+                    logging.info(f'[~] Page Not found {final_url}{itens}, status:{resposta}')
                 else:
-                    print(Fore.BLACK + f'[~] {final_url} [/{itens}]:', resposta)
-                    log.append(f'[~] {final_url}{itens}:{resposta}')
+                    logging.info(f'[~] {final_url}{itens}:{resposta}')
 
         print(Fore.WHITE + '='*60)
-        w = who(final_url)
-        print(Fore.GREEN + w)
-
-        if nome_log == '':
-            sys.exit()
-        else:
-            rp = log_list(nome_log)
-            print(rp)
+        w = site_whois(final_url)
+        logging.info(w)
              
     except KeyboardInterrupt:
-        print('Intermediate process: KeyboardInterrupt')
+        logging.error('Intermediate process: KeyboardInterrupt')
     except Exception:
-        print(traceback.print_exc())
+        logging.error(traceback.print_exc())
 
 try:
+
     select = ''.join(arg.option)
 
-    if select == '1':
-        limpar()
+    if select == None:
+        logging.error("Arg --option Empty")
+    elif select == '1':
+        clear()
         url1 = url()
-        select1(url1)
+        op_1(url1)
     else:
-        print('OPçÃO NAO ENCONTRADA !')
+        logging.error('OPTION NOT FOUND!')
 
 except KeyboardInterrupt:
-    print('Intermediate process: KeyboardInterrupt')
+    logging.error('Intermediate process: KeyboardInterrupt')
 except Exception:
-    print(traceback.print_exc())
+    logging.error(traceback.print_exc())
