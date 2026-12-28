@@ -15,6 +15,7 @@
 ![Python](https://img.shields.io/badge/Python-3-blue)
 ![Security](https://img.shields.io/badge/Focus-Web%20Security-red)
 ![Platform](https://img.shields.io/badge/Platform-Linux-lightgrey)
+![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
 
 </p>
 
@@ -34,8 +35,6 @@ This project was created for **learning purposes, Python development, and web se
 
 * Directory and file enumeration.
 * HTTP/HTTPS support.
-* Automatic URL scheme detection.
-* Domain IP resolution.
 * Web server detection using HTTP headers.
 * Wordlist-based scanning.
 * HTTP status code analysis.
@@ -73,7 +72,7 @@ Dependencies:
 Clone the repository:
 
 ```bash
-git clone https://github.com/yourusername/DIRPY.git
+git clone https://github.com/vortex1030/DIRPY.git
 ```
 
 Enter the directory:
@@ -97,33 +96,21 @@ Run the tool:
 ```bash
 python3 dirpy.py
 ```
+  --option OPTION  Choose the scan type.
+  -d D             Site domain, do not use URL.
+  -w W             Path to the wordlist.
+  -l L             File name.log, type [no] to not create
 
-Select the scanner:
+  Example: python3 --option 1 -d www.domain.com -w wordlist.txt -l example.log     
 
-```
-[1] dir scan
-```
-
-Enter the target:
-
-```
-Url: example.com
-```
-
-Enter your wordlist:
-
-```
-File name or path: wordlist.txt
-```
-
-DIRPY will start checking possible paths.
+``
 
 ---
 
 ## Example Output
 
 ```text
-*DIRPY 1.4
+*DIRPY 1.6
 *Author Vortex
 ============================================================
 TARGET INFORMATION
@@ -164,6 +151,7 @@ DIRPY/
 * HTTP Protocol
 * Socket Programming
 * Pathlib
+* Whois
 
 ---
 

@@ -11,7 +11,7 @@ import logging
 
 
 parser = argparse.ArgumentParser(
-    description="Dirpy 1.5 | Author: Vortex\n" \
+    description="Dirpy 1.6 | Author: Vortex\n" \
     "Dirpy is a directory enumeration and recognition tool."
 )
 
@@ -244,27 +244,34 @@ def op_1(url1):
 
         print(Fore.WHITE + '='*60)
         w = site_whois(final_url)
-        logging.info(w)
+        if w == None:
+            logging.error("")
+        else:
+            logging.info(w)
              
     except KeyboardInterrupt:
         logging.error('Intermediate process: KeyboardInterrupt')
     except Exception:
         logging.error(traceback.print_exc())
 
-try:
+def main():
+    try:
+        select = ''.join(arg.option)
+        if select == None:
+            logging.error("Arg --option Empty")
+        elif select == '1':
+            clear()
+            url1 = url()
+            op_1(url1)
+        else:
+            logging.error('OPTION NOT FOUND!')
 
-    select = ''.join(arg.option)
+    except KeyboardInterrupt:
+        logging.error('Intermediate process: KeyboardInterrupt')
+    except Exception:
+        logging.error(traceback.print_exc())
+    except TypeError:
+        logging.error("Type_error, use a int number!")
 
-    if select == None:
-        logging.error("Arg --option Empty")
-    elif select == '1':
-        clear()
-        url1 = url()
-        op_1(url1)
-    else:
-        logging.error('OPTION NOT FOUND!')
-
-except KeyboardInterrupt:
-    logging.error('Intermediate process: KeyboardInterrupt')
-except Exception:
-    logging.error(traceback.print_exc())
+if __name__ == "__main__":
+    main()
