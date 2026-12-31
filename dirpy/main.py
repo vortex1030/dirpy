@@ -21,7 +21,7 @@ parser.add_argument('-w', help="Path to the wordlist.")
 parser.add_argument('-l', help="File name.log, type [no] to not create")
 arg = parser.parse_args()
 
-if arg.l == "no":
+if arg.l == None:
     logging.basicConfig(level=logging.INFO,
     format="%(asctime)s ~ %(levelname)s ~ %(message)s",
     handlers=[
@@ -217,7 +217,7 @@ def op_1(url1):
                             888         888    
                             888         888    
         """)
-        print(('DIRPY >:D \n'))
+        print((Fore.WHITE + 'DIRPY >:D \n'))
 
         print('*DIRPY 1.6 \n *Autor Vortex')
         print('='*60)
