@@ -1,111 +1,71 @@
 # DIRPY
 
 <p align="center">
-  <img src="assets/banner.png" width="600">
-</p>
-
-<h1 align="center">DIRPY</h1>
-
-<p align="center">
-  A lightweight directory enumeration tool written in Python.
+  <img src="assets/banner.png" width="600" alt="DIRPY banner">
 </p>
 
 <p align="center">
+  A lightweight web directory enumeration tool written in Python.
+</p>
 
-![Python](https://img.shields.io/badge/Python-3-blue)
-![Security](https://img.shields.io/badge/Focus-Web%20Security-red)
-![Platform](https://img.shields.io/badge/Platform-Linux-lightgrey)
-![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey)
-
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Focus-Web%20Security-red" alt="Focus: Web Security">
+  <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-lightgrey" alt="Platform: Linux and Windows">
 </p>
 
 ---
 
 ## About
 
-**DIRPY** is a simple web directory enumeration tool developed in Python.
+**DIRPY** sends HTTP GET requests to a target website using a wordlist and identifies possible directories and files from the response status codes.
 
-It performs HTTP GET requests against a target website using a wordlist and identifies possible directories and files based on HTTP response codes.
-
-This project was created for **learning purposes, Python development, and web security studies**.
-
----
+This project was created for **learning Python development and web security**.
 
 ## Features
 
-* Directory and file enumeration.
-* HTTP/HTTPS support.
-* Web server detection using HTTP headers.
-* Wordlist-based scanning.
-* HTTP status code analysis.
-* Colored terminal output.
-* Request timeout protection.
-* Error handling.
-
----
-
-## HTTP Status Detection
-
-| Status Code       | Meaning                         |
-| ----------------- | ------------------------------- |
-| `200`             | Directory or file found         |
-| `301/302/307/308` | Redirect detected               |
-| `403/405/501`     | Forbidden or protected resource |
-| `404`             | Not found                       |
-
----
+* Wordlist-based directory and file enumeration
+* HTTP and HTTPS support
+* Web server detection through HTTP headers
+* HTTP status code analysis
+* Colored terminal output
+* Request timeouts and error handling
 
 ## Requirements
 
 * Python 3.10+
-
-Dependencies:
-
-* requests
-* colorama
-* python-whois
-
----
+* `requests`
+* `colorama`
+* `python-whois`
 
 ## Installation
 
-Clone the repository:
-
 ```bash
 git clone https://github.com/vortex1030/DIRPY.git
-```
-
-Enter the directory:
-
-```bash
 cd DIRPY
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
----
+On Windows, use `python` instead of `python3` in the commands below.
 
 ## Usage
 
-Run the tool:
+```bash
+python3 dirpy.py --option <type> -d <domain> -w <wordlist> -l <logfile>
+```
+
+| Argument          | Description                                                |
+|-------------------|------------------------------------------------------------|
+| `--option OPTION` | Scan type to run.                                          |
+| `-d D`            | Target domain. Use the domain only, not a full URL.        |
+| `-w W`            | Path to the wordlist file.                                 |
+| `-l L`            | Log file name (e.g. `name.log`). Use `no` to skip the log. |
+
+### Example
 
 ```bash
-python3 dirpy.py
+python3 dirpy.py --option 1 -d www.example.com -w wordlist.txt -l example.log
 ```
-  --option OPTION  Choose the scan type.
-  -d D             Site domain, do not use URL.
-  -w W             Path to the wordlist.
-  -l L             File name.log, type [no] to not create
-
-  Example: python3 --option 1 -d www.domain.com -w wordlist.txt -l example.log     
-
-``
-
----
 
 ## Example Output
 
@@ -128,58 +88,40 @@ METHOD GET
 Forbidden/Unauthorized /private status: 403
 ```
 
----
+## HTTP Status Codes
+
+| Status Code                | Reported as                     |
+|----------------------------|---------------------------------|
+| `200`                      | Directory or file found         |
+| `301`, `302`, `307`, `308` | Redirect detected               |
+| `403`, `405`, `501`        | Forbidden or protected resource |
+| `404`                      | Not found                       |
 
 ## Project Structure
 
-```
+```text
 DIRPY/
-│
-├── main.py
+├── dirpy.py
 ├── requirements.txt
 ├── README.md
 └── assets/
     └── banner.png
 ```
 
----
+## Roadmap
 
-## Technologies
-
-* Python
-* Requests
-* HTTP Protocol
-* Socket Programming
-* Pathlib
-* Whois
-
----
-
-## Future Improvements
-
-* [ ] Multithreaded scanning.
-* [ ] CLI arguments with argparse.
-* [ ] Custom extensions support.
-* [ ] Result export.
-* [ ] Progress bar.
-* [ ] WAF detection.
-* [ ] Multiple target scanning.
-* [ ] Better wordlist management.
-
----
+* [ ] Multithreaded scanning
+* [ ] Custom file extensions
+* [ ] Result export
+* [ ] Progress bar
+* [ ] WAF detection
+* [ ] Multiple target scanning
+* [ ] Better wordlist management
 
 ## Disclaimer
 
-DIRPY was created for **educational purposes only**.
-
-Do not use this tool against systems without proper authorization.
-
-The user is responsible for how this software is used.
-
----
+DIRPY was created for **educational purposes only**. Do not use it against systems without proper authorization. The user is responsible for how this software is used.
 
 ## Author
 
 **Vortex**
-
-Developed for learning Python programming and cybersecurity.

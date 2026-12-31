@@ -217,7 +217,7 @@ def op_1(url1):
                             888         888    
                             888         888    
         """)
-        print((Fore.WHITE + 'DIRPY >:D \n'))
+        print(('DIRPY >:D \n'))
 
         print('*DIRPY 1.6 \n *Autor Vortex')
         print('='*60)
